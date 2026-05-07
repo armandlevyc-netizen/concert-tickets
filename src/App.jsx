@@ -1,0 +1,37 @@
+import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
+import { AuthProvider, useAuth } from './context/AuthContext'
+import Navbar from './components/Navbar'
+import Login from './pages/Login'
+import Signup from './pages/Signup'
+import Dashboard from './pages/Dashboard'
+import EventDetail from './pages/EventDetail'
+import StadiumMap from './pages/StadiumMap'
+import Checkout from './pages/Checkout'
+import Bookings from './pages/Bookings'
+
+function Protected({ children }) {
+  const { user } = useAuth()
+  return user ? children : <Navigate to="/login" replace />
+}
+
+export default function App() {
+  return (
+    <AuthProvider>
+      <BrowserRouter>
+        <div className="min-h-screen bg-gray-950 text-white">
+          <Navbar />
+          <Routes>
+            <Route path="/" element={<Dashboard />} />
+            <Route path="/login" element={<Login />} />
+            <Route path="/signup" element={<Signup />} />
+            <Route path="/dashboard" element={<Navigate to="/" replace />} />
+            <Route path="/event/:id" element={<EventDetail />} />
+            <Route path="/event/:id/seats" element={<Protected><StadiumMap /></Protected>} />
+            <Route path="/checkout" element={<Protected><Checkout /></Protected>} />
+            <Route path="/bookings" element={<Protected><Bookings /></Protected>} />
+          </Routes>
+        </div>
+      </BrowserRouter>
+    </AuthProvider>
+  )
+}
