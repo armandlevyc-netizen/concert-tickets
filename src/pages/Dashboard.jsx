@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate, useLocation } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import { events, isEventExpired } from '../data/events'
 import EventCard from '../components/EventCard'
@@ -33,6 +33,8 @@ export default function Dashboard() {
   const featured = sortedUpcoming.filter(e => e.isAvailable !== false)
 
   const [activeSlide, setActiveSlide] = useState(0)
+  const [activeTab, setActiveTab] = useState('upcoming')
+  const location = useLocation()
 
   // Auto-play interval
   useEffect(() => {
@@ -42,6 +44,17 @@ export default function Dashboard() {
     }, 5000)
     return () => clearInterval(timer)
   }, [featured.length])
+
+  useEffect(() => {
+    const hash = location.hash.replace('#', '')
+    const mapping = { 'upcoming-events': 'upcoming', 'past-events': 'past', venues: 'venues' }
+    if (mapping[hash]) {
+      setActiveTab(mapping[hash])
+      setTimeout(() => {
+        document.getElementById(hash)?.scrollIntoView({ behavior: 'smooth' })
+      }, 120)
+    }
+  }, [location.hash])
 
   const nextSlide = () => {
     setActiveSlide(prev => (prev + 1) % featured.length)
@@ -165,9 +178,31 @@ export default function Dashboard() {
           </section>
         )}
 
-        {/* Upcoming Events */}
-        {upcoming.length > 0 && (
-          <section>
+        <div className="flex flex-col sm:flex-row items-center justify-between gap-4 mb-8">
+          <div>
+            <h2 className="text-3xl font-black text-white tracking-tight">Browse Events</h2>
+            <p className="text-gray-400 text-sm mt-1">Switch between upcoming shows, venues, and past events for a cleaner experience.</p>
+          </div>
+          <div className="inline-flex rounded-full bg-white/5 border border-white/10 p-1">
+            {[
+              { key: 'upcoming', label: 'Upcoming Events' },
+              { key: 'venues', label: 'Venues' },
+              { key: 'past', label: 'Past Events' },
+            ].map(tab => (
+              <button
+                key={tab.key}
+                type="button"
+                onClick={() => setActiveTab(tab.key)}
+                className={`px-4 py-2 rounded-full text-xs font-black uppercase tracking-widest transition ${activeTab === tab.key ? 'bg-indigo-500 text-white shadow-[0_0_20px_rgba(99,102,241,0.25)]' : 'text-gray-400 hover:text-white hover:bg-white/10'}`}
+              >
+                {tab.label}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {activeTab === 'upcoming' && (
+          <section id="upcoming-events">
             <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-8 gap-4">
               <div>
                 <h2 className="text-3xl font-black text-white tracking-tight">Upcoming Events</h2>
@@ -178,24 +213,64 @@ export default function Dashboard() {
                 On Sale Now
               </div>
             </div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
-              {upcoming.map(event => <EventCard key={event.id} event={event} />)}
-            </div>
+            {upcoming.length > 0 ? (
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
+                {upcoming.map(event => <EventCard key={event.id} event={event} />)}
+              </div>
+            ) : (
+              <div className="rounded-3xl border border-white/5 bg-white/[0.02] p-12 text-center text-gray-400">No upcoming events are available at the moment.</div>
+            )}
           </section>
         )}
 
-        {/* Past Events */}
-        {past.length > 0 && (
-          <section>
+        {activeTab === 'venues' && (() => {
+          const venueSet = {}
+          eventsList.forEach(e => { if (e.venue) venueSet[e.venue] = (venueSet[e.venue] || 0) + 1 })
+          const venues = Object.entries(venueSet).sort((a, b) => b[1] - a[1])
+          return (
+            <section id="venues">
+              <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-8 gap-4">
+                <div>
+                  <h2 className="text-3xl font-black text-white tracking-tight">Venues</h2>
+                  <p className="text-gray-400 font-medium mt-1">{venues.length} venue{venues.length !== 1 ? 's' : ''} hosting events</p>
+                </div>
+              </div>
+              {venues.length > 0 ? (
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                  {venues.map(([venue, count]) => (
+                    <div key={venue} className="bg-white/[0.02] border border-white/5 rounded-2xl p-5 flex items-center gap-4 hover:border-indigo-500/30 transition-colors">
+                      <div className="w-10 h-10 rounded-xl bg-indigo-500/10 border border-indigo-500/20 flex items-center justify-center shrink-0">
+                        <MapPin size={18} className="text-indigo-400" />
+                      </div>
+                      <div className="min-w-0">
+                        <p className="text-white font-bold text-sm truncate">{venue}</p>
+                        <p className="text-gray-500 text-xs mt-0.5">{count} event{count !== 1 ? 's' : ''}</p>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <div className="rounded-3xl border border-white/5 bg-white/[0.02] p-12 text-center text-gray-400">No venue data available yet.</div>
+              )}
+            </section>
+          )
+        })()}
+
+        {activeTab === 'past' && (
+          <section id="past-events">
             <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-8 gap-4">
               <div>
                 <h2 className="text-3xl font-black text-gray-500 tracking-tight">Past Events</h2>
                 <p className="text-gray-600 font-medium mt-1">{past.length} ended show{past.length !== 1 ? 's' : ''}</p>
               </div>
             </div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
-              {past.map(event => <EventCard key={event.id} event={event} />)}
-            </div>
+            {past.length > 0 ? (
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
+                {past.map(event => <EventCard key={event.id} event={event} />)}
+              </div>
+            ) : (
+              <div className="rounded-3xl border border-white/5 bg-white/[0.02] p-12 text-center text-gray-400">No past events have been recorded yet.</div>
+            )}
           </section>
         )}
       </div>

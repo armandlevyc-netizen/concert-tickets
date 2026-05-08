@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Link, useNavigate, useLocation } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
-import { UserPlus, AlertCircle, Ticket, Mail, Lock, User } from 'lucide-react'
+import { UserPlus, AlertCircle, Ticket, Mail, Lock, User, CheckSquare, Square } from 'lucide-react'
 
 export default function Signup() {
   const { signup } = useAuth()
@@ -9,6 +9,7 @@ export default function Signup() {
   const location   = useLocation()
   const [form, setForm] = useState({ name: '', username: '', email: '', password: '' })
   const [error, setError] = useState('')
+  const [agreedToTerms, setAgreedToTerms] = useState(false)
 
   const from      = location.state?.from
   const dateIndex = location.state?.dateIndex
@@ -16,6 +17,7 @@ export default function Signup() {
 
   const handleSubmit = e => {
     e.preventDefault()
+    if (!agreedToTerms) return setError('You must agree to the Terms & Conditions to create an account.')
     if (form.password.length < 6) return setError('Password must be at least 6 characters')
     const err = signup(form.name, form.email, form.password, form.username)
     if (err) return setError(err)
@@ -71,9 +73,25 @@ export default function Signup() {
                 </div>
               </div>
             ))}
+            {/* Terms & Conditions */}
+            <button
+              type="button"
+              onClick={() => setAgreedToTerms(v => !v)}
+              className="w-full flex items-start gap-3 p-4 rounded-xl border border-white/10 bg-white/[0.02] hover:bg-white/[0.04] transition-colors text-left mt-1"
+            >
+              <div className={`mt-0.5 shrink-0 transition-colors ${agreedToTerms ? 'text-indigo-400' : 'text-gray-600'}`}>
+                {agreedToTerms ? <CheckSquare size={18} /> : <Square size={18} />}
+              </div>
+              <p className="text-xs text-gray-400 leading-relaxed">
+                I agree to The Arena's{' '}
+                <span className="text-indigo-400 font-bold">Terms & Conditions</span> and{' '}
+                <span className="text-indigo-400 font-bold">Ticket Policies</span>, including the no-refund policy for voluntary cancellations, the 8-ticket-per-event limit, and the requirement to present a valid ID at the venue.
+              </p>
+            </button>
+
             <button
               type="submit"
-              className="w-full bg-white text-black hover:bg-gray-100 py-4 rounded-xl font-black text-lg transition-all mt-4 shadow-[0_0_20px_rgba(255,255,255,0.1)] hover:shadow-[0_0_30px_rgba(255,255,255,0.2)] active:scale-[0.98] flex items-center justify-center gap-2"
+              className="w-full bg-white text-black hover:bg-gray-100 py-4 rounded-xl font-black text-lg transition-all mt-4 shadow-[0_0_20px_rgba(255,255,255,0.1)] hover:shadow-[0_0_30px_rgba(255,255,255,0.2)] active:scale-[0.98] flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
             >
               <UserPlus size={20} /> Create Account
             </button>

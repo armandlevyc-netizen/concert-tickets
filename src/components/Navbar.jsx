@@ -36,18 +36,20 @@ export default function Navbar() {
               </Link>
             )}
 
-            <Link
-              to="/bookings"
-              className="relative flex items-center gap-2 text-sm font-medium text-gray-400 hover:text-white transition-colors px-2 py-1.5"
-            >
-              <Ticket size={18} />
-              <span className="hidden sm:inline">My Tickets</span>
-              {bookingCount > 0 && (
-                <span className="absolute -top-1 -right-2 bg-gradient-to-r from-indigo-500 to-purple-500 text-white text-[10px] font-bold min-w-[18px] h-[18px] px-1 rounded-full flex items-center justify-center shadow-lg shadow-purple-500/30">
-                  {bookingCount}
-                </span>
-              )}
-            </Link>
+            {!user.isAdmin && (
+              <Link
+                to="/bookings"
+                className="relative flex items-center gap-2 text-sm font-medium text-gray-400 hover:text-white transition-colors px-2 py-1.5"
+              >
+                <Ticket size={18} />
+                <span className="hidden sm:inline">My Tickets</span>
+                {bookingCount > 0 && (
+                  <span className="absolute -top-1 -right-2 bg-gradient-to-r from-indigo-500 to-purple-500 text-white text-[10px] font-bold min-w-[18px] h-[18px] px-1 rounded-full flex items-center justify-center shadow-lg shadow-purple-500/30">
+                    {bookingCount}
+                  </span>
+                )}
+              </Link>
+            )}
             
             <div className="h-4 w-px bg-white/10 hidden sm:block"></div>
             

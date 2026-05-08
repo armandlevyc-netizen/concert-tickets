@@ -11,6 +11,8 @@ import Checkout from './pages/Checkout'
 import Bookings from './pages/Bookings'
 import Profile from './pages/Profile'
 import AdminDashboard from './pages/AdminDashboard'
+import TicketPolicies from './pages/TicketPolicies'
+import TermsOfService from './pages/TermsOfService'
 
 function Protected({ children }) {
   const { user } = useAuth()
@@ -41,6 +43,8 @@ export default function App() {
             <Route path="/bookings" element={<Protected><Bookings /></Protected>} />
             <Route path="/profile" element={<Protected><Profile /></Protected>} />
             <Route path="/admin" element={<AdminProtected><AdminDashboard /></AdminProtected>} />
+            <Route path="/ticket-policies" element={<TicketPolicies />} />
+            <Route path="/terms" element={<TermsOfService />} />
           </Routes>
           <Footer />
         </div>
